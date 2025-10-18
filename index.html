@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini-Quiz – Date avec Benoît</title>
+  <style>
+    :root {
+      --bg:#0f1220;--card:#161a2b;--text:#e7eaf6;--muted:#b4b9d6;
+      --accent:#7aa2ff;--accent2:#6cf3c5;--danger:#ff6b6b;--ok:#18c37d;
+    }
+    body{
+      margin:0;font-family:system-ui;background:var(--bg);color:var(--text);
+      background:radial-gradient(1200px 700px at 20% -10%,#20284a 0,transparent 60%),
+                 radial-gradient(1000px 600px at 120% 10%,#1a2040 0,transparent 60%),var(--bg);
+    }
+    .wrap{max-width:720px;margin:auto;padding:20px}
+    .card{
+      background:rgba(255,255,255,0.03);backdrop-filter:blur(8px);
+      border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:20px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.35)
+    }
+    h1{margin:8px 0 16px;font-size:1.5rem}
+    .opt{display:flex;gap:10px;align-items:flex-start;
+      padding:12px;margin:8px 0;border-radius:12px;cursor:pointer;
+      border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.02)
+    }
+    .opt:hover{border-color:rgba(255,255,255,0.25)}
+    .actions{display:grid;gap:10px;margin-top:16px}
+    button{
+      border:0;padding:12px 14px;border-radius:12px;font-weight:700;
+      color:#0b0f1a;background:linear-gradient(90deg,var(--accent),var(--accent2));cursor:pointer
+    }
+    button.secondary{background:#2a2f4a;color:var(--text);border:1px solid rgba(255,255,255,0.12)}
+    .error{color:var(--danger);font-weight:700;margin-top:6px}
+    .result{
+      margin-top:16px;padding:14px;border-radius:12px;
+      border:1px dashed rgba(255,255,255,0.2);background:rgba(122,162,255,0.06)
+    }
+    .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.8rem;margin-right:6px}
+    .tag.ok{background:rgba(24,195,125,0.15);color:var(--ok);border:1px solid rgba(24,195,125,0.35)}
+    .tag.maybe{background:rgba(122,162,255,0.15);color:var(--accent);border:1px solid rgba(122,162,255,0.35)}
+    .tag.no{background:rgba(255,107,107,0.15);color:var(--danger);border:1px solid rgba(255,107,107,0.35)}
+    .footer{text-align:center;margin-top:18px;font-size:.85rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<h1>Mini-Quiz — Date avec Benoît</h1>
+<p>2 petites questions pour mesurer la motivation et la dispo&nbsp;!</p>
+
+<form id="quiz" novalidate>
+  <fieldset>
+    <legend>1) Est-ce que vous avez été assez motivé·e, convaincu·e pour aller en date avec Benoît&nbsp;?</legend>
+    <label class="opt"><input type="radio" name="q1" value="A"> Oui, j’attendais juste que tu le demandes.</label>
+    <label class="opt"><input type="radio" name="q1" value="B"> Hmm… je suis curieuse, mais j’hésite encore un peu.</label>
+    <label class="opt"><input type="radio" name="q1" value="C"> Pas encore, mais t’es sur la bonne voie.</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>2) Seriez-vous libre cette semaine vers l’heure du souper pour une activité quelconque&nbsp;?</legend>
+    <label class="opt"><input type="radio" name="q2" value="A"> Oui, je suis partante&nbsp;!</label>
+    <label class="opt"><input type="radio" name="q2" value="B"> Peut-être, selon la journée.</label>
+    <label class="opt"><input type="radio" name="q2" value="C"> Je veux, mais pas cette semaine.</label>
+  </fieldset>
+
+  <div id="errors" class="error"></div>
+  <div class="actions">
+    <button type="submit">Voir le résultat</button>
+    <button type="button" class="secondary" id="resetBtn">Réinitialiser</button>
+  </div>
+</form>
+
+<div id="out" class="result" hidden>
+  <div id="tags"></div>
+  <h3 id="headline"></h3>
+  <p id="summary"></p>
+</div>
+
+<div class="footer">© 2025 – Mini-Quiz Benoît</div>
+</div></div>
+
+<script>
+const f=document.getElementById("quiz"),err=document.getElementById("errors"),
+out=document.getElementById("out"),head=document.getElementById("headline"),
+sum=document.getElementById("summary"),tags=document.getElementById("tags");
+function val(n){let e=f
